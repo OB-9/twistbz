@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twist Bizerte | Menu Digital Complet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F0F0F;
+            --secondary: #F5EBDD;
+            --accent: #C9A96E;
+            --muted-brown: #6B4F3A;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-nav {
+            background: rgba(15, 15, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.2);
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .category-pill {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            opacity: 0.6;
+        }
+
+        .category-pill.active {
+            color: var(--accent);
+            opacity: 1;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .price-tag {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--accent);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(15, 15, 15, 0.2), rgba(15, 15, 15, 1));
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Section Hero -->
+    <section class="relative h-[80vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="w-full h-full bg-cover bg-center" 
+                 style="background-image: url('https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80'); filter: brightness(0.4);"></div>
+            <div class="absolute inset-0 hero-gradient"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-6">
+            <p class="text-accent tracking-[0.3em] uppercase text-xs mb-4 reveal">L'Art de la Gourmandise</p>
+            <h1 class="text-5xl md:text-7xl font-bold mb-8 reveal" style="transition-delay: 200ms;">TWIST BIZERTE</h1>
+            <button onclick="document.getElementById('menu-start').scrollIntoView({behavior: 'smooth'})" 
+                    class="border border-accent text-accent px-8 py-3 rounded-full hover:bg-accent hover:text-primary transition-all duration-500 reveal" style="transition-delay: 400ms;">
+                Consulter la Carte
+            </button>
+        </div>
+    </section>
+
+    <!-- Navigation Catégories -->
+    <div id="menu-start" class="min-h-screen">
+        <nav class="sticky top-0 z-40 glass-nav py-4">
+            <div class="container mx-auto px-6 overflow-x-auto custom-scrollbar flex items-center space-x-6 md:justify-center">
+                <button onclick="scrollToCategory('petit-dej')" class="category-pill active py-2 text-xs uppercase tracking-widest font-bold" data-cat="petit-dej">Petit Déj</button>
+                <button onclick="scrollToCategory('pancakes')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="pancakes">Pancakes</button>
+                <button onclick="scrollToCategory('waffles')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="waffles">Waffles</button>
+                <button onclick="scrollToCategory('gateaux')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="gateaux">Gâteaux</button>
+                <button onclick="scrollToCategory('crepes-sucrees')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="crepes-sucrees">Crêpes Sucrées</button>
+                <button onclick="scrollToCategory('burgers')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="burgers">Burgers</button>
+                <button onclick="scrollToCategory('tacos')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="tacos">Tacos</button>
+                <button onclick="scrollToCategory('boissons')" class="category-pill py-2 text-xs uppercase tracking-widest font-bold" data-cat="boissons">Boissons</button>
+            </div>
+        </nav>
+
+        <!-- Container Menu Dynamique -->
+        <main class="container mx-auto px-6 py-12 space-y-20" id="menu-container"></main>
+    </div>
+
+    <!-- Modal de Détails -->
+    <div id="modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-zinc-900 border border-white/10 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 text-white/50 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="aspect-video bg-zinc-800">
+                <img id="modal-img" src="" class="w-full h-full object-cover" alt="Plat">
+            </div>
+            <div class="p-8">
+                <div id="modal-category" class="text-accent uppercase text-[10px] tracking-widest mb-2"></div>
+                <h2 id="modal-title" class="text-3xl font-bold mb-4"></h2>
+                <p id="modal-description" class="text-secondary/60 mb-8 leading-relaxed italic"></p>
+                <div id="modal-price" class="text-2xl font-bold text-accent"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-10 border-t border-white/5 text-center text-white/20 text-xs tracking-widest">
+        <p>TWIST BIZERTE &copy; 2024 — EXPERIENCE DIGITALE</p>
+    </footer>
+
+    <script>
+        const apiKey = "";
+        
+        const menuData = [
+            { category: "Petit Déj", id: "petit-dej", items: [
+                { name: "Croissant Beurre", price: "3,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70.jpg", },
+                { name: "Pain au Chocolat", price: "3,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-2.jpg" },
+                { name: "Toast Confiture", price: "2,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-3.jpg" }
+            ]},
+            { category: "Mini Pancakes", id: "pancakes", items: [
+                { name: "Mini Pancakes Nutella", price: "7,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-4.jpg" },
+                { name: "Mini Pancakes Miel", price: "6,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-5.jpg" },
+                { name: "Mini Pancakes Fruits", price: "8,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-6.jpg" }
+            ]},
+            { category: "Waffle Balls", id: "waffles", items: [
+                { name: "Waffle Balls Chocolat", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-7.jpg" },
+                { name: "Waffle Balls Caramel", price: "12,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-8.jpg" },
+                { name: "Waffle Balls Oreo", price: "13,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-9.jpg" }
+            ]},
+            { category: "Gâteaux", id: "gateaux", items: [
+                { name: "Oreo Cheesecake", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-10.jpg" },
+                { name: "Gâteau Nutella", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-11.jpg" },
+                { name: "Chocolat Dubai", price: "22,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-12.jpg" }
+            ]},
+            { category: "Verrines", id: "verrines", items: [
+                { name: "Verrine Fruits", price: "6,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-13.jpg" },
+                { name: "Verrine Choco", price: "7,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-14.jpg" },
+                { name: "Verrine Caramel", price: "7,50", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-15.jpg" }
+            ]},
+            { category: "Bubble Waffle", id: "bubble", items: [
+                { name: "Ferrero Kiss", price: "18,60", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-16.jpg" },
+                { name: "Tasty Banana", price: "18,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-17.jpg" },
+                { name: "Choco Lover", price: "20,40", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-18.jpg" },
+                { name: "Oreo Mix", price: "16,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-19.jpg" }
+            ]},
+            { category: "Crêpes Sucrées", id: "crepes-sucrees", items: [
+                { name: "Ferrero Kiss Sucrée", price: "18,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-20.jpg" },
+                { name: "Choco Banana", price: "18,60", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-21.jpg" },
+                { name: "Pistache", price: "24,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-22.jpg" },
+                { name: "Dubai", price: "26,40", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-23.jpg" }
+            ]},
+            { category: "Crêpes Salées", id: "crepes-salees", items: [
+                { name: "Crêpe Pizza", price: "13,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-24.jpg" },
+                { name: "Crêpe Poulet grillé", price: "15,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-25.jpg" },
+                { name: "Crêpe Chevrettes", price: "18,60", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-26.jpg" }
+            ]},
+            { category: "Burgers", id: "burgers", items: [
+                { name: "Burger Classique", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-27.jpg" },
+                { name: "Burger Poulet", price: "14,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-28.jpg" },
+                { name: "Burger Cheese", price: "15,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-29.jpg" }
+            ]},
+            { category: "Paninis", id: "paninis", items: [
+                { name: "Panini 4 Fromages", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-30.jpg" },
+                { name: "Panini Poulet", price: "10,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-31.jpg" },
+                { name: "Panini Jambon", price: "8,40", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-32.jpg" }
+            ]},
+            { category: "Tacos", id: "tacos", items: [
+                { name: "Tacos Poulet Pané", price: "14,40", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-33.jpg" },
+                { name: "Tacos Cordon Bleu", price: "15,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-34.jpg" }
+            ]},
+            { category: "Boissons", id: "boissons", items: [
+                { name: "Milkshake", price: "12,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-35.jpg" },
+                { name: "Eau 0.5 L", price: "1,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-36.jpg" },
+                { name: "Soda", price: "3,00", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-37.jpg" },
+                { name: "Jus d’orange", price: "4,80", img: "images/Gemini_Generated_Image_ui70a3ui70a3ui70-38.jpg" }
+            ]}
+        ];
+
+        function initMenu() {
+            const container = document.getElementById('menu-container');
+            menuData.forEach(section => {
+                const sectionEl = document.createElement('section');
+                sectionEl.id = section.id;
+                sectionEl.className = 'reveal pt-10';
+                
+                let itemsHtml = section.items.map(item => `
+                    <div class="menu-card rounded-2xl overflow-hidden cursor-pointer group" onclick="openDetails('${item.name}', '${item.price}', '${section.category}', '${item.img}')">
+                        <div class="aspect-square bg-zinc-800 overflow-hidden relative">
+                             <img src="${item.img}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100" loading="lazy">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold mb-1 group-hover:text-accent transition-colors">${item.name}</h3>
+                            <div class="text-accent font-bold">${item.price} <small class="text-[9px] opacity-70">TND</small></div>
+                        </div>
+                    </div>
+                `).join('');
+
+                sectionEl.innerHTML = `
+                    <div class="mb-8 border-l-2 border-accent pl-4">
+                        <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-widest">${section.category}</h2>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+                        ${itemsHtml}
+                    </div>
+                `;
+                container.appendChild(sectionEl);
+            });
+            handleReveal();
+        }
+
+        async function openDetails(name, price, cat, imgUrl) {
+            const modal = document.getElementById('modal');
+            const descEl = document.getElementById('modal-description');
+            
+            document.getElementById('modal-img').src = imgUrl;
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-price').innerHTML = `${price} <span class="text-sm">TND</span>`;
+            document.getElementById('modal-category').innerText = cat;
+            descEl.innerText = "Rédaction du chef en cours...";
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Appel Gemini pour la description
+            const prompt = `Génère une description luxueuse et gourmande de 2 phrases pour le plat "${name}" chez Twist Bizerte. Style élégant. Langue: Français.`;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                }).then(r => r.json());
+                descEl.innerText = res.candidates?.[0]?.content?.parts?.[0]?.text || "Une spécialité signature de notre maison.";
+            } catch (e) {
+                descEl.innerText = "Une création culinaire d'exception pour vos moments de plaisir.";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function scrollToCategory(id) {
+            const el = document.getElementById(id);
+            const offset = 100;
+            const pos = el.getBoundingClientRect().top + window.pageYOffset - offset;
+            window.scrollTo({ top: pos, behavior: 'smooth' });
+        }
+
+        function handleReveal() {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            handleReveal();
+            // Highlight active nav pill
+            menuData.forEach(section => {
+                const el = document.getElementById(section.id);
+                if (window.pageYOffset >= el.offsetTop - 150) {
+                    document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+                    document.querySelector(`[data-cat="${section.id}"]`).classList.add('active');
+                }
+            });
+        });
+
+        window.onload = initMenu;
+    </script>
+</body>
+</html>
